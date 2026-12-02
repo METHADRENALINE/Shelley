@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
 
-ModeId = Literal["plain", "perks", "paravoz", "blackout", "escort"]
+ModeId = Literal["plain", "perks", "paravoz", "blackout", "escort", "hideandseek"]
 ChoiceId = Literal[ModeId, "perks_on", "perks_off"]
 SessionId = Annotated[
     str,
@@ -82,8 +82,8 @@ class Snapshot(ProtocolModel):
                 raise ValueError("a perk ballot requires a compatible mode and both choices")
         elif "perks_on" in ids or "perks_off" in ids:
             raise ValueError("perk choices require a perk ballot")
-        if "paravoz" in ids and len(self.online_names) < 2:
-            raise ValueError("paravoz requires at least two players")
+        if {"paravoz", "hideandseek"}.intersection(ids) and len(self.online_names) < 2:
+            raise ValueError("this mode requires at least two players")
         if "escort" in ids and len(self.online_names) < 3:
             raise ValueError("escort requires at least three players")
         return self
