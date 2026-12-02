@@ -63,6 +63,19 @@ def test_escort_button_tracks_three_player_threshold():
     assert buttons[-1].label == "Конвоир"
 
 
+def test_hide_and_seek_shares_a_five_button_ballot_with_escort():
+    modes = [mode.model_dump() for mode in snapshot().available_modes]
+    modes.extend([{"id": "escort", "name_ru": "Конвоир"}, {"id": "hideandseek", "name_ru": "Прятки"}])
+    lobby = snapshot(online_names=["A", "B", "C"], available_modes=modes)
+
+    async def buttons():
+        return ModeView(Mock(), lobby).children
+
+    controls = asyncio.run(buttons())
+    assert len(controls) == 5
+    assert (controls[-1].mode, controls[-1].label) == ("hideandseek", "Прятки")
+
+
 def test_perk_ballot_shows_selected_mode_and_only_perk_buttons():
     first = snapshot()
     second = snapshot(
@@ -80,7 +93,7 @@ def test_perk_ballot_shows_selected_mode_and_only_perk_buttons():
     controls = asyncio.run(buttons())
     assert [button.label for button in controls] == ["С перками", "Без перков"]
     assert all(second.poll.id in button.custom_id for button in controls)
-    for forbidden in ("paravoz", "escort"):
+    for forbidden in ("paravoz", "escort", "hideandseek"):
         with pytest.raises(ValidationError):
             snapshot(**{**second.model_dump(), "mode": forbidden})
 
