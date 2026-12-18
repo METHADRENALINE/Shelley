@@ -1,5 +1,6 @@
 dependencies {
-    testImplementation 'com.velocitypowered:velocity-api:4.1.0-SNAPSHOT'
-    compileOnly 'com.velocitypowered:velocity-api:4.1.0-SNAPSHOT'
-    annotationProcessor 'com.velocitypowered:velocity-api:4.1.0-SNAPSHOT'
+    def velocityApi = 'com.velocitypowered:velocity-api:4.4.1'
+    testImplementation velocityApi
+    compileOnly velocityApi
+    annotationProcessor velocityApi
 }
