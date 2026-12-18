@@ -1,7 +1,6 @@
 package net.methadrenaline.bridge.velocity;
 
 import com.google.inject.Inject;
-import com.velocitypowered.api.event.PostOrder;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.PluginMessageEvent;
 import com.velocitypowered.api.event.proxy.ProxyInitializeEvent;
@@ -23,6 +22,8 @@ import org.slf4j.Logger;
 
 @Plugin(id = "chatbridge", name = "ChatBridge", version = "1.0.0", dependencies = {@Dependency(id = "mavelocore")})
 public final class VelocityBridge {
+    private static final short AFTER_GLOBAL_CHAT = -32767;
+
     private final ProxyServer server;
     private final Logger logger;
     private final Path directory;
@@ -76,7 +77,7 @@ public final class VelocityBridge {
                 Placeholder.unparsed("bridge_username", username), Placeholder.unparsed("bridge_text", text));
     }
 
-    @Subscribe(order = PostOrder.LAST)
+    @Subscribe(priority = AFTER_GLOBAL_CHAT)
     public void globalChat(PluginMessageEvent event) {
         if (bridge == null || !event.getIdentifier().getId().equals(config.globalChannel)
                 || !(event.getSource() instanceof ServerConnection connection) || event.getResult().isAllowed()) {
